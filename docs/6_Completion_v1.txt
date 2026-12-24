@@ -1,0 +1,17 @@
+Repository: pipeline-trust-boundary-map - Version 1 - 2026-12-24
+
+COMPLETION
+
+Nothing is built yet.
+
+No code exists, no test has been run, and no platform has been tested.
+
+COMPATIBILITY MATRIX
+
+• Open source software on a local machine - not tested.
+
+• Google Cloud Platform - not tested.
+
+• Amazon Web Services - not tested.
+
+• Microsoft Azure - not tested.

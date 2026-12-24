@@ -1,0 +1,151 @@
+Repository: pipeline-trust-boundary-map - Version 1 - 2026-12-24
+
+DEFINITION
+
+This document is the Vision Document of pipeline_trust_boundary_map, written in the Definition phase of the Definition, Specification, Pseudocode, Architecture, Refinement, Completion, and Demonstration (DSPARCD) method.
+
+THE ESSENCE IN ONE SENTENCE
+
+pipeline_trust_boundary_map reads a machine learning pipeline definition and an environment file, lists every hop that crosses from one trust zone into another, and flags long-lived keys and transfers that do not use Transport Layer Security (TLS).
+
+A pipeline is a chain of steps that prepare data and train or serve a model.
+
+A step is one link of that chain.
+
+A trust zone is a named place with one owner and one set of protections, such as one project at one cloud provider.
+
+A hop is one path along which data or a credential passes from one place to another.
+
+A long-lived key is a secret that stays valid until a person removes it.
+
+TLS is the standard way of encrypting data while it travels.
+
+THE NAMED GAP
+
+No free tool was found that derives, from a machine learning pipeline definition plus an environment map, the list of hops that cross provider or network zone boundaries, with long-lived key and unencrypted transport flags on each crossing.
+
+Only that gap is built.
+
+WHAT IT IS
+
+• A deterministic command-line program and library written in Rust.
+
+• A reader of two formats: a small neutral step graph, and a compiled Kubeflow Pipelines (KFP) definition.
+
+• A mapper that places each step in a zone by reading an environment file that the user writes.
+
+• A reporter in JavaScript Object Notation (JSON) and plain text.
+
+• A small cost estimator that multiplies user-supplied data volumes by user-supplied prices.
+
+WHAT IT IS NOT
+
+• It is not a tester of live connections, and it never contacts any system named in a pipeline.
+
+• It is not a secret scanner, and it sees only declared credential references and a few unmistakable key shapes.
+
+• It does not rotate keys and does not enforce policy at run time.
+
+• It is not a scanner for continuous integration (CI) files, infrastructure code, or Kubernetes manifests.
+
+• It does not ship any price list.
+
+• It is not a threat modeling suite.
+
+GUIDING PRINCIPLES
+
+• principle_fail_closed - what is not understood or not mapped is flagged or refused, and never passed.
+
+• principle_declared_only - the report states what the files declare and says that run-time injection cannot be seen.
+
+• principle_never_print_secrets - no report ever carries a secret value.
+
+• principle_same_input_same_answer - the same input produces the same bytes on every platform.
+
+• principle_offline_first - the full tool works with local files and no account.
+
+• principle_stand_alone - no code is shared with any sibling tool.
+
+WHO IT IS FOR AND THE PROBLEM IT SOLVES
+
+The audience is platform engineers and security engineers who run pipelines across more than one cloud or network.
+
+Credentials and data paths between providers are set up by hand, so overly broad keys, unencrypted transfers, and surprise data transfer charges go unnoticed.
+
+SUCCESS MEASURES
+
+• success_measure_planted_crossings - every planted boundary crossing in the shipped examples is reported, and no hop inside one zone is reported as a crossing.
+
+• success_measure_planted_flags - every planted long-lived key and plain transport in the examples is flagged.
+
+• success_measure_no_secret_leak - no planted secret value appears in any output.
+
+PRIOR-ART RECORD
+
+The recheck was made on 2026-12-24.
+
+Searches run:
+
+• tool to map trust boundaries in ML pipeline cross-cloud data transfer static analysis open source.
+
+• Kubeflow pipeline YAML security linter cross-provider credentials plaintext http steps.
+
+• pipeline data flow threat model generator from workflow definition multicloud egress boundary crossing checker.
+
+• pytm threagile threat modeling as code trust boundary unencrypted data flow YAML open source release 2026.
+
+• Argo Airflow DAG static analysis hardcoded long-lived access keys cross-cloud transfer linter 2026.
+
+• Kubeflow or ML pipeline step graph checker data leaves cloud provider boundary unencrypted transfer tool github 2026.
+
+Pages opened and read:
+
+• https://github.com/iolairus/borderlint and its package description, release 1.20.1 dated 2026-12-21, MIT license.
+
+• https://github.com/Threagile/threagile and its file pkg/risks/builtin/unencrypted_communication_rule.go, repository last pushed 2026-04-08, MIT license.
+
+• https://arxiv.org/html/2603.22603v1, with code at https://github.com/npecka/threat-model-generator, last pushed 2026-12-12, MIT license.
+
+• The package description of pipeline-check from https://pypi.org/pypi/pipeline-check/json, release 1.19.0 dated 2026-07-22, MIT license.
+
+Pages that failed: the web pages of pipeline-check and modelmoat on pypi.org did not load, so their package records were read through the registry's JSON interface.
+
+What exists:
+
+• borderlint reads application source code and configuration and reports the jurisdiction of each artificial intelligence data flow; its page describes no pipeline step graph, no key lifetime flag, no plain transport flag, and no transfer cost, and it says it is not a secret scanner.
+
+• Threagile reads a model that a person writes by hand and can flag unencrypted communication links; no import of a pipeline definition was found on the page.
+
+• The threat-model-generator of the research paper builds a graph from deployed configuration and captured network traffic, not from a pipeline definition, and was evaluated on one cloud.
+
+• pipeline-check reads CI files, infrastructure code, and Argo Workflows among others; its provider list does not include Kubeflow Pipelines, and no zone map or transfer cost was found in its description.
+
+• modelmoat 0.7.0 (Apache-2.0, 2026-09-25) checks Terraform for artificial intelligence infrastructure, which is a different input; only its registry summary was read.
+
+• ciguard 0.13.0 (Apache-2.0, 2026-12-20) audits GitLab, GitHub, and Jenkins files; only its registry summary was read this time.
+
+Verdict: PARTIAL.
+
+The flags exist elsewhere for other inputs, and the pipeline hop map was not found.
+
+BOLD DEFINING DECISIONS
+
+• Decision: fail closed, so a crossing whose transport nobody declared is flagged.
+
+◦ Rejected alternative: assume encryption, because a silent pass would hide the very thing the tool looks for.
+
+• Decision: read two formats and refuse every other one by name.
+
+◦ Rejected alternative: many shallow readers, which would give partial passes.
+
+• Decision: ask the user for the environment map instead of guessing zones from addresses.
+
+◦ Rejected alternative: guessing, which cannot be explained or trusted.
+
+CONCEPTUAL OWNER
+
+The conceptual owner is the Owner of the family, as named in the Constitution Of The Primitives.
+
+DEFINITION CHANGE LOG
+
+• Version 1, 2026-12-24: first version.

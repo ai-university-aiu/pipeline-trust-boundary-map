@@ -1,0 +1,19 @@
+Repository: pipeline-trust-boundary-map - Version 1 - 2026-12-24
+
+DEMONSTRATION
+
+This is the plan of the demonstration, and nothing has been demonstrated yet.
+
+THE STORY
+
+A pipeline extracts data at one cloud provider and trains a model at another.
+
+The command map shows the hop between them, the static key that serves it, and one plain http transfer.
+
+The user replaces the static key with a short-lived one, changes the address to https, and runs the command again, which now ends with exit code 0.
+
+The command cost then shows the estimated transfer charge from a price table the user wrote.
+
+WHAT THE DEMONSTRATION CHECKS
+
+The success measures of the Definition.

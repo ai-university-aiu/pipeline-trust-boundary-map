@@ -1,0 +1,37 @@
+Repository: pipeline-trust-boundary-map - Version 1 - 2026-12-24
+
+REFINEMENT
+
+Nothing is built yet, so this document is a test plan.
+
+LONDON SCHOOL TESTS
+
+London School test-driven development tests a part through its neighbours' interfaces using stand-ins.
+
+• The command line is run against a simulated store that records reads and writes, including a store that refuses a write.
+
+CHICAGO SCHOOL TESTS
+
+Chicago School test-driven development tests real parts together and checks results.
+
+• The readers, the mapping core, the policy, and the cost arithmetic are tested with real inputs.
+
+PROPERTY TESTS
+
+• No planted secret value appears in any output.
+
+• Placing every step, location, and provider in one zone yields no crossing.
+
+• The order of hops in the input does not change the output.
+
+CONFORMANCE CASES
+
+A shipped set of command lines with exact expected output and exit code.
+
+EDGE CASES
+
+• Sub-pipelines, loop items, platform secrets, duplicate keys, YAML aliases, deep nesting, oversized files, and unsupported formats.
+
+THE REFINEMENT GATE
+
+All tests pass, clippy reports no warning, and every line of code carries its English Readable Code comment.

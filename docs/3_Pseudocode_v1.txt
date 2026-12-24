@@ -1,0 +1,109 @@
+Repository: pipeline-trust-boundary-map - Version 1 - 2026-12-24
+
+PSEUDOCODE
+
+This document gives the algorithm of every command of pipeline_trust_boundary_map in English Readable Code (ERC).
+
+Define a function called command_line_run with parameter arguments that performs the following operations:
+
+If the command name is equal to cost, then return the result of the function cost_estimate_run with parameter arguments to the calling function.
+
+Call the function storage_read_document with the pipeline location and store the result in pipeline_document.
+
+Call the function storage_read_document with the environment location and store the result in environment_document.
+
+Call the function pipeline_reader_read with parameter pipeline_document and store the result in pipeline_graph.
+
+Call the function environment_file_parse with parameter environment_document and store the result in environment.
+
+Call the function boundary_mapping_map with parameters pipeline_graph and environment and store the result in hop_report.
+
+If the command name is equal to check, then call the function policy_apply with parameters hop_report, the policy, and the date and store the result in hop_report.
+
+Call the function report_writer_write with parameter hop_report.
+
+If hop_report has at least one flag, then return exit code one to the calling function, else return exit code zero to the calling function.
+
+End the function definition.
+
+Define a function called pipeline_reader_read with parameter document that performs the following operations:
+
+If the document has the field format with the value neutral_step_graph, then return the result of the function neutral_graph_read with parameter document to the calling function.
+
+Else if the document has the fields root and deploymentSpec, then return the result of the function kubeflow_reader_read with parameter document to the calling function.
+
+Otherwise return a schema error that names the format found.
+
+End the function definition.
+
+Define a function called kubeflow_reader_read with parameter document that performs the following operations:
+
+Call the function kubeflow_reader_walk_graph with the root component, an empty name prefix, and an empty input binding.
+
+For each task in the graph, perform the following operations:
+
+If the component of the task is itself a graph, then bind the task inputs, call kubeflow_reader_walk_graph on that graph with the task name added to the prefix, and record the outputs of that graph.
+
+Otherwise create a step, scan its container, importer, and platform settings for endpoints and credential uses, and for each input resolve the producing step and add a step_to_step hop.
+
+End the loop.
+
+If any input source has an unknown shape, then return a schema error to the calling function.
+
+Return the steps and hops to the calling function.
+
+End the function definition.
+
+Define a function called boundary_mapping_map with parameters pipeline_graph and environment that performs the following operations:
+
+For each step, look up its zone, and if there is none, add an unmapped_step flag.
+
+For each step_to_step hop, set the scheme to the hop's own scheme, else the artifact store scheme for an artifact hop, else the transport declared for the zone pair.
+
+For each artifact hop, if the artifact store's zone differs from a step's zone, add a step_to_location hop between that step and the store.
+
+For each endpoint of each step, find the longest matching location prefix, and if there is none, add an unmapped_location flag, else add a step_to_location hop when the zone differs.
+
+For each credential use of each step, if it is long-lived and its provider differs from the step's zone provider, add a credential_reach hop.
+
+For each hop whose ends are in different zones, perform the following operations:
+
+If the scheme is plain, add a plain_transport flag.
+
+Else if the scheme is missing or unknown and the hop is not a credential_reach hop, add an undeclared_transport flag.
+
+For each credential on the hop or on either end, if its kind is not short_lived, add a long_lived_credential flag.
+
+End the loop.
+
+For each literal secret found by the reader, add a literal_secret flag.
+
+Sort the hops and flags and return the report to the calling function.
+
+End the function definition.
+
+Define a function called policy_apply with parameters report, policy, and date that performs the following operations:
+
+Recompute the transport flags treating the additional encrypted schemes as encrypted.
+
+Add a forbidden_crossing flag for every crossing whose zone pair the policy forbids.
+
+Remove every flag whose code the policy ignores.
+
+Remove every flag that a waiver matches, if the waiver's expiry date is not before the date, and list each removed flag under waived.
+
+Return the report to the calling function.
+
+End the function definition.
+
+Define a function called cost_estimate_run with parameter arguments that performs the following operations:
+
+Read the report and the prices file.
+
+For each crossing hop in the report, find the price for its zone pair and the volume for the hop.
+
+If both are known, multiply them using whole-number arithmetic, else mark the cost unknown and the total incomplete.
+
+Write the cost report and return exit code zero to the calling function.
+
+End the function definition.

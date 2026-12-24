@@ -1,0 +1,75 @@
+Repository: pipeline-trust-boundary-map - Version 1 - 2026-12-24
+
+ARCHITECTURE
+
+One Rust crate named pipeline_trust_boundary_map holds a library and a command-line program.
+
+MODULE LIST
+
+• command_line - arguments, dispatch, and exit codes.
+
+• error_model - the error kinds and their exit codes.
+
+• document_parsing - size limits and strict JSON and YAML parsing into one value tree.
+
+• storage - local files and, with the optional feature, the three cloud address forms.
+
+• pipeline_graph - the shared in-memory model of steps, hops, and credential uses.
+
+• neutral_graph - the reader of the neutral step graph.
+
+• kubeflow_reader - the reader of compiled Kubeflow Pipelines definitions.
+
+• address_scanning - finding and redacting URIs and recognizing key shapes and key variable names.
+
+• environment_file - zones, locations, credentials, and transports.
+
+• boundary_mapping - the pure core that produces hops and flags.
+
+• policy - ignored codes, forbidden crossings, and waivers.
+
+• cost_estimate - whole-number cost arithmetic.
+
+• report_writer - JSON and text output.
+
+DATA FLOW
+
+Bytes are read by storage, parsed by document_parsing, turned into a pipeline graph by one reader, mapped by boundary_mapping against the environment, filtered by policy, and written by report_writer.
+
+The core performs no input or output, so it is tested without files.
+
+STORAGE ADAPTER DESIGN
+
+Commands reach storage only through one trait with a read function and a write function, so tests use a simulated store.
+
+The cloud adapter uses the open source object_store crate and the standard credential search of each platform.
+
+Errors never copy credential text.
+
+ERROR MODEL
+
+The kinds are configuration or schema, location, finding, and internal, mapping to exit codes 2, 3, 1, and 4.
+
+A panic is caught and becomes exit code 4.
+
+SECURITY
+
+The program never connects to any address named inside a pipeline.
+
+The only network use is reading and writing the files the user names on the command line.
+
+YAML aliases are refused, which closes the expansion attack in which a small file grows without bound.
+
+Secret values are never stored in the model; only the reference and the place are kept.
+
+THE THIN LIBRARIES
+
+No client library is built in version 0.1.0.
+
+TECHNOLOGY CHOICES AND REASONS
+
+• Rust, because The Language Reach Commandment chose it.
+
+• serde_json and a YAML event parser, so that duplicate keys can be seen and refused.
+
+• clap for arguments.

@@ -1,0 +1,183 @@
+Repository: pipeline-trust-boundary-map - Version 1 - 2026-12-24
+
+SPECIFICATION
+
+This document is the Product Requirements Document of pipeline_trust_boundary_map.
+
+TERMS USED IN THIS DOCUMENT
+
+YAML Ain't Markup Language (YAML) is a plain-text data format that uses indentation.
+
+A schema is a machine-checkable description of what a file must contain.
+
+A Uniform Resource Identifier (URI) is an address such as https://example.test/path.
+
+The scheme is the part of a URI before the colon and two slashes.
+
+A waiver is a written permission to ignore one finding, with an owner and an expiry date.
+
+THE COMMANDS
+
+• pipeline_trust_boundary_map map --pipeline FILE --environment FILE lists all hops, all crossings, and all flags.
+
+• pipeline_trust_boundary_map check --pipeline FILE --environment FILE --policy FILE does the same and then applies the policy.
+
+• pipeline_trust_boundary_map cost --report FILE --prices FILE estimates data transfer cost for the crossings of a saved report.
+
+Every command accepts --output_format json or text, with json as the default, and --output LOCATION to write the report instead of printing it.
+
+The command check accepts --as_of_date YYYY-MM-DD for waiver expiry, with today in Coordinated Universal Time as the default.
+
+Every location may be a local path, gs://, s3://, or abfss://.
+
+EXIT CODES
+
+• 0 - no flagged hop, or a cost report was produced.
+
+• 1 - at least one flag remains.
+
+• 2 - configuration or schema error, including an unsupported pipeline format.
+
+• 3 - unreadable input or location, or an output that cannot be written.
+
+• 4 - internal error.
+
+THE DATA MODEL
+
+A step has a name, a zone or none, and a list of credential uses.
+
+A credential use has a reference name, a kind, and where it was seen.
+
+A hop has a source, a destination, a hop type, a scheme or none, credential references, and data volume or none.
+
+The hop types are step_to_step, step_to_location, and credential_reach.
+
+A flag has a code, the source, the destination, and a plain message.
+
+A hop crosses a boundary when its two ends are in different zones.
+
+THE FLAG CODES
+
+• unmapped_step - a step has no zone in the environment file.
+
+• unmapped_location - a step names a URI that matches no location of the environment file.
+
+• plain_transport - a crossing uses a scheme that is not encrypted.
+
+• undeclared_transport - a crossing has no scheme that any file declares, or a scheme the tool does not know.
+
+• long_lived_credential - a crossing is served by a long-lived key.
+
+• literal_secret - a pipeline carries a secret value written into it.
+
+• forbidden_crossing - the policy forbids this pair of zones.
+
+THE NEUTRAL STEP GRAPH
+
+The document has the fields format with the value neutral_step_graph, schema_version with the value 1, steps, and hops.
+
+Each step has a name and may have credentials, each with a reference and may have a kind of long_lived, short_lived, or unknown, and may have endpoints, each a URI.
+
+Each hop has from and to, which name steps, and may have scheme, credential_references, and gigabytes_per_run.
+
+THE COMPILED KUBEFLOW READER
+
+The reader accepts the YAML or JSON of the Kubeflow Pipelines version two intermediate representation, including a second YAML document that holds Kubernetes platform settings.
+
+Every task that runs an executor is a step, and a task inside a sub-pipeline is named sub_pipeline/task.
+
+A step-to-step hop exists where a step consumes an artifact or parameter that another step produces.
+
+Artifacts are stored in the artifact store, which is the environment file's artifact_store or else the pipeline's defaultPipelineRoot.
+
+An artifact hop takes the scheme of the artifact store, and a step whose zone differs from the store's zone gets a step_to_location hop to the store.
+
+A parameter hop has no declared scheme.
+
+URIs found in a step's command, arguments, environment values, constant parameters, and importer address are endpoints.
+
+Secrets mounted as environment variables or volumes, and environment variable names that are well known to carry static cloud keys, are credential uses.
+
+Any input source shape the reader does not understand is refused with exit code 2.
+
+THE ENVIRONMENT FILE
+
+The fields are schema_version, zones, steps, and may be locations, credentials, transports, and artifact_store.
+
+Each zone has a name and a provider.
+
+The field steps maps a step name to a zone name.
+
+Each location has a prefix and a zone, and the longest matching prefix wins.
+
+Each credential entry has a reference, may have a kind of long_lived or short_lived, and may have a provider that the credential belongs to.
+
+Each transport has from_zone, to_zone, and scheme, and supplies the scheme of hops between those zones that declare none.
+
+THE TRANSPORT RULE
+
+The encrypted schemes are https, tls, wss, grpcs, ftps, sftp, amqps, mqtts, rediss, abfss, wasbs, gs, s3, and s3a.
+
+The gs, s3, and s3a schemes are counted as encrypted because the vendor libraries use TLS unless switched off, and the report cannot see such a switch.
+
+The plain schemes are http, ws, ftp, grpc, amqp, mqtt, redis, abfs, wasb, and telnet.
+
+Every other scheme is unknown.
+
+THE CREDENTIAL RULE
+
+The kind stated in the environment file wins over the kind stated in the pipeline.
+
+A mounted secret, a well-known static key variable, or an unknown kind is presumed long-lived.
+
+A long-lived credential used by either end of a crossing, or named on the hop, flags that crossing.
+
+A long-lived credential whose provider differs from the provider of the step's zone makes a credential_reach hop from the step to that provider, and that hop is a crossing.
+
+THE POLICY FILE
+
+The fields are schema_version and may be ignored_flag_codes, additional_encrypted_schemes, forbidden_crossings, and waivers.
+
+The codes unmapped_step and literal_secret can never be ignored or waived.
+
+A waiver has code, source, destination, reason, owner, and expires, and an expired waiver is void.
+
+THE PRICES FILE
+
+The fields are schema_version, currency, prices, and may be volumes.
+
+Each price has from_zone, to_zone, and price_per_gigabyte.
+
+Each volume has from, to, and gigabytes_per_run.
+
+A crossing with no price or no volume has a cost of unknown, and the total is marked incomplete.
+
+THE FUNCTIONAL REQUIREMENTS
+
+• requirement_refuse_duplicate_keys - a repeated key in JSON or YAML is refused with exit code 2.
+
+• requirement_size_limit - an input over eight mebibytes is refused with exit code 3, and nesting, node, and step counts are bounded.
+
+• requirement_redaction - user names, passwords, and query strings are removed from every URI before it is reported.
+
+• requirement_stale_environment - an environment entry for a step that the pipeline lacks is reported as a warning.
+
+• requirement_deterministic_order - all lists are sorted.
+
+ACCEPTANCE CRITERIA
+
+The success measures of the Definition are each covered by at least one conformance case.
+
+PORTABILITY REQUIREMENTS
+
+The default build reads local files only, and the optional cargo feature cloud_storage adds the three cloud address forms.
+
+OPEN QUESTIONS
+
+• Should both readers ship in version 0.1.0? Default taken: yes, because a hand-written graph alone would not read a real pipeline.
+
+• Should gs and s3 addresses count as encrypted? Default taken: yes, as stated in the transport rule.
+
+• Should an undeclared transport fail? Default taken: yes, fail closed.
+
+• Should Airflow or Argo readers follow? Default taken: not in version 0.1.0.
