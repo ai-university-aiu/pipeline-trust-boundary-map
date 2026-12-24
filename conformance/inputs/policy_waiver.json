@@ -1,0 +1,19 @@
+{
+  "schema_version": 1,
+  "forbidden_crossings": [
+    {
+      "from_zone": "gcp_training",
+      "to_zone": "aws_data"
+    }
+  ],
+  "waivers": [
+    {
+      "code": "plain_transport",
+      "source": "extract_data",
+      "destination": "train_model",
+      "reason": "migration",
+      "owner": "platform_team",
+      "expires": "2027-03-31"
+    }
+  ]
+}

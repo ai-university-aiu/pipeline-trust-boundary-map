@@ -1,0 +1,11 @@
+{
+  "schema_version": 1,
+  "currency": "USD",
+  "prices": [
+    {
+      "from_zone": "aws_data",
+      "to_zone": "gcp_training",
+      "price_per_gigabyte": 0.09
+    }
+  ]
+}

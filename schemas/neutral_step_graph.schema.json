@@ -1,0 +1,101 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "title": "neutral_step_graph",
+  "type": "object",
+  "additionalProperties": false,
+  "properties": {
+    "format": {
+      "const": "neutral_step_graph"
+    },
+    "schema_version": {
+      "const": 1
+    },
+    "steps": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "additionalProperties": false,
+        "properties": {
+          "name": {
+            "type": "string",
+            "minLength": 1
+          },
+          "credentials": {
+            "type": "array",
+            "items": {
+              "type": "object",
+              "additionalProperties": false,
+              "properties": {
+                "reference": {
+                  "type": "string"
+                },
+                "kind": {
+                  "enum": [
+                    "long_lived",
+                    "short_lived",
+                    "unknown"
+                  ]
+                }
+              },
+              "required": [
+                "reference"
+              ]
+            },
+            "maxItems": 50
+          },
+          "endpoints": {
+            "type": "array",
+            "items": {
+              "type": "string",
+              "pattern": "://"
+            },
+            "maxItems": 200
+          }
+        },
+        "required": [
+          "name"
+        ]
+      },
+      "minItems": 1
+    },
+    "hops": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "additionalProperties": false,
+        "properties": {
+          "from": {
+            "type": "string"
+          },
+          "to": {
+            "type": "string"
+          },
+          "scheme": {
+            "type": "string"
+          },
+          "credential_references": {
+            "type": "array",
+            "items": {
+              "type": "string"
+            },
+            "maxItems": 50
+          },
+          "gigabytes_per_run": {
+            "type": "number",
+            "minimum": 0
+          }
+        },
+        "required": [
+          "from",
+          "to"
+        ]
+      }
+    }
+  },
+  "required": [
+    "format",
+    "schema_version",
+    "steps",
+    "hops"
+  ]
+}

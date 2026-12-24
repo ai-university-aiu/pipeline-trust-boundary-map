@@ -1,0 +1,37 @@
+{
+  "format": "neutral_step_graph",
+  "schema_version": 1,
+  "steps": [
+    {
+      "name": "extract_data"
+    },
+    {
+      "name": "train_model",
+      "credentials": [
+        {
+          "reference": "aws_federated_role",
+          "kind": "short_lived"
+        }
+      ],
+      "endpoints": [
+        "https://features.example/table"
+      ]
+    },
+    {
+      "name": "evaluate_model"
+    }
+  ],
+  "hops": [
+    {
+      "from": "extract_data",
+      "to": "train_model",
+      "scheme": "https",
+      "gigabytes_per_run": 40
+    },
+    {
+      "from": "train_model",
+      "to": "evaluate_model",
+      "scheme": "https"
+    }
+  ]
+}

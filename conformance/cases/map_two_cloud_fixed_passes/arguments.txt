@@ -1,0 +1,5 @@
+map
+--pipeline
+conformance/inputs/neutral_two_cloud_fixed.json
+--environment
+conformance/inputs/environment_two_cloud_fixed.json

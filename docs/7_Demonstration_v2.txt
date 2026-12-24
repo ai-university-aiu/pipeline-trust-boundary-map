@@ -1,0 +1,33 @@
+Repository: pipeline-trust-boundary-map - Version 2 - 2026-12-24
+
+DEMONSTRATION
+
+This demonstration can be run from the repository root after cargo build --release.
+
+THE STORY
+
+A pipeline extracts data at one cloud provider and trains a model at another.
+
+The command map shows the hop between them, the static key that serves it, and one plain http transfer.
+
+The user replaces the static key with a short-lived one, changes the address to https, and runs the command again, which now ends with exit code 0.
+
+The command cost then shows the estimated transfer charge from a price table the user wrote.
+
+WHAT THE DEMONSTRATION CHECKS
+
+The success measures of the Definition.
+
+THE COMMANDS
+
+• target/release/pipeline_trust_boundary_map map --pipeline conformance/inputs/neutral_two_cloud.json --environment conformance/inputs/environment_two_cloud.json --output_format text
+
+The measured result is 3 crossings, 5 flags, and exit code 1.
+
+• target/release/pipeline_trust_boundary_map map --pipeline conformance/inputs/neutral_two_cloud_fixed.json --environment conformance/inputs/environment_two_cloud_fixed.json
+
+The measured result is exit code 0.
+
+• target/release/pipeline_trust_boundary_map cost --report conformance/cases/map_two_cloud_flagged/expected_output.txt --prices conformance/inputs/prices_two_cloud.json --output_format text
+
+The measured result is a known total of 3.600000 per run in the made-up price table, marked incomplete.

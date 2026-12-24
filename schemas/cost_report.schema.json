@@ -1,0 +1,70 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "title": "cost_report",
+  "type": "object",
+  "additionalProperties": false,
+  "properties": {
+    "report_format": {
+      "const": "pipeline_trust_boundary_map_cost_report"
+    },
+    "schema_version": {
+      "const": 1
+    },
+    "currency": {
+      "type": "string"
+    },
+    "crossings": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "additionalProperties": false,
+        "properties": {
+          "from": {
+            "type": "string"
+          },
+          "to": {
+            "type": "string"
+          },
+          "from_zone": {
+            "type": "string"
+          },
+          "to_zone": {
+            "type": "string"
+          },
+          "gigabytes_per_run": {
+            "type": [
+              "number",
+              "null"
+            ]
+          },
+          "cost_per_run": {
+            "type": "string",
+            "pattern": "^(unknown|\\d+\\.\\d{6})$"
+          }
+        },
+        "required": [
+          "from",
+          "to",
+          "from_zone",
+          "to_zone",
+          "gigabytes_per_run",
+          "cost_per_run"
+        ]
+      }
+    },
+    "known_total_per_run": {
+      "type": "string"
+    },
+    "total_is_complete": {
+      "type": "boolean"
+    }
+  },
+  "required": [
+    "report_format",
+    "schema_version",
+    "currency",
+    "crossings",
+    "known_total_per_run",
+    "total_is_complete"
+  ]
+}

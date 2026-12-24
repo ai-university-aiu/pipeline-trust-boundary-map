@@ -1,0 +1,10 @@
+steps 3 hops 4 crossings 3 flags 5 waived 0
+crossing extract_data to train_model zones aws_data to gcp_training type step_to_step scheme http
+crossing train_model to http://features.example/table zones gcp_training to aws_data type step_to_location scheme http
+crossing train_model to provider:amazon_web_services zones gcp_training to provider:amazon_web_services type credential_reach scheme not declared
+flag long_lived_credential at extract_data train_model: the crossing is served by the long-lived or unproven credential aws_reader_key
+flag long_lived_credential at train_model http://features.example/table: the crossing is served by the long-lived or unproven credential aws_reader_key
+flag long_lived_credential at train_model provider:amazon_web_services: the crossing is served by the long-lived or unproven credential aws_reader_key
+flag plain_transport at extract_data train_model: the data crosses a boundary with http, which is not encrypted
+flag plain_transport at train_model http://features.example/table: the data crosses a boundary with http, which is not encrypted
+Only declared references are seen; credentials injected at run time look absent. Nothing named in the pipeline was contacted.

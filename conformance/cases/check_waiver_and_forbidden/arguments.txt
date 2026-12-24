@@ -1,0 +1,9 @@
+check
+--pipeline
+conformance/inputs/neutral_two_cloud.json
+--environment
+conformance/inputs/environment_two_cloud.json
+--policy
+conformance/inputs/policy_waiver.json
+--as_of_date
+2027-01-15

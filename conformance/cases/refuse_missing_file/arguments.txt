@@ -1,0 +1,5 @@
+map
+--pipeline
+conformance/inputs/absent.json
+--environment
+conformance/inputs/environment_two_cloud.json

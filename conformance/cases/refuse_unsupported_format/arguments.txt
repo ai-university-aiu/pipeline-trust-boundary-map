@@ -1,0 +1,5 @@
+map
+--pipeline
+conformance/inputs/unsupported_argo.yaml
+--environment
+conformance/inputs/environment_two_cloud.json

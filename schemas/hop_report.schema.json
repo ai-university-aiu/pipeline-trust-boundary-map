@@ -1,0 +1,205 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "title": "hop_report",
+  "type": "object",
+  "additionalProperties": false,
+  "properties": {
+    "report_format": {
+      "const": "pipeline_trust_boundary_map_hop_report"
+    },
+    "schema_version": {
+      "const": 1
+    },
+    "pipeline_format": {
+      "enum": [
+        "neutral_step_graph",
+        "kubeflow_pipelines"
+      ]
+    },
+    "steps": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "additionalProperties": false,
+        "properties": {
+          "name": {
+            "type": "string"
+          },
+          "zone": {
+            "type": [
+              "string",
+              "null"
+            ]
+          },
+          "credential_references": {
+            "type": "array",
+            "items": {
+              "type": "string"
+            }
+          }
+        },
+        "required": [
+          "name",
+          "zone",
+          "credential_references"
+        ]
+      }
+    },
+    "hops": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "additionalProperties": false,
+        "properties": {
+          "from": {
+            "type": "string"
+          },
+          "to": {
+            "type": "string"
+          },
+          "hop_type": {
+            "enum": [
+              "step_to_step",
+              "step_to_location",
+              "credential_reach"
+            ]
+          },
+          "scheme": {
+            "type": [
+              "string",
+              "null"
+            ]
+          },
+          "from_zone": {
+            "type": [
+              "string",
+              "null"
+            ]
+          },
+          "to_zone": {
+            "type": [
+              "string",
+              "null"
+            ]
+          },
+          "crossing": {
+            "type": "boolean"
+          },
+          "credential_references": {
+            "type": "array",
+            "items": {
+              "type": "string"
+            }
+          },
+          "gigabytes_per_run": {
+            "type": [
+              "number",
+              "null"
+            ]
+          }
+        },
+        "required": [
+          "from",
+          "to",
+          "hop_type",
+          "scheme",
+          "from_zone",
+          "to_zone",
+          "crossing",
+          "credential_references",
+          "gigabytes_per_run"
+        ]
+      }
+    },
+    "flags": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "additionalProperties": false,
+        "properties": {
+          "code": {
+            "enum": [
+              "unmapped_step",
+              "literal_secret",
+              "unmapped_location",
+              "plain_transport",
+              "undeclared_transport",
+              "long_lived_credential",
+              "forbidden_crossing"
+            ]
+          },
+          "source": {
+            "type": "string"
+          },
+          "destination": {
+            "type": "string"
+          },
+          "message": {
+            "type": "string"
+          }
+        },
+        "required": [
+          "code",
+          "source",
+          "destination",
+          "message"
+        ]
+      }
+    },
+    "waived": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "additionalProperties": false,
+        "properties": {
+          "code": {
+            "enum": [
+              "unmapped_step",
+              "literal_secret",
+              "unmapped_location",
+              "plain_transport",
+              "undeclared_transport",
+              "long_lived_credential",
+              "forbidden_crossing"
+            ]
+          },
+          "source": {
+            "type": "string"
+          },
+          "destination": {
+            "type": "string"
+          },
+          "message": {
+            "type": "string"
+          }
+        },
+        "required": [
+          "code",
+          "source",
+          "destination",
+          "message"
+        ]
+      }
+    },
+    "warnings": {
+      "type": "array",
+      "items": {
+        "type": "string"
+      }
+    },
+    "notice": {
+      "type": "string"
+    }
+  },
+  "required": [
+    "report_format",
+    "schema_version",
+    "pipeline_format",
+    "steps",
+    "hops",
+    "flags",
+    "waived",
+    "warnings",
+    "notice"
+  ]
+}

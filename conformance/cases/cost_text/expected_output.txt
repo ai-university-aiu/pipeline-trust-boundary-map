@@ -1,0 +1,3 @@
+cost extract_data to train_model: 3.600000
+cost train_model to http://features.example/table: unknown
+known total per run 3.600000 USD (incomplete)

@@ -1,0 +1,81 @@
+# PIPELINE DEFINITION
+components:
+  comp-extract:
+    executorLabel: exec-extract
+  comp-publish:
+    executorLabel: exec-publish
+  comp-train:
+    executorLabel: exec-train
+  comp-training:
+    dag:
+      outputs:
+        artifacts:
+          model:
+            artifactSelectors:
+            - producerSubtask: train
+              outputArtifactKey: model
+      tasks:
+        train:
+          componentRef:
+            name: comp-train
+          inputs:
+            artifacts:
+              dataset:
+                componentInputArtifact: dataset
+deploymentSpec:
+  executors:
+    exec-extract:
+      container:
+        image: registry.example/extract:1
+        args: ["--source", "s3://example-raw/table.csv"]
+    exec-publish:
+      container:
+        image: registry.example/publish:1
+        command: ["publish", "--endpoint", "http://models.example/upload"]
+    exec-train:
+      container:
+        image: registry.example/train:1
+pipelineInfo:
+  name: example-training
+root:
+  dag:
+    tasks:
+      extract:
+        componentRef:
+          name: comp-extract
+      publish:
+        componentRef:
+          name: comp-publish
+        dependentTasks:
+        - training
+        inputs:
+          artifacts:
+            model:
+              taskOutputArtifact:
+                producerTask: training
+                outputArtifactKey: model
+      training:
+        componentRef:
+          name: comp-training
+        dependentTasks:
+        - extract
+        inputs:
+          artifacts:
+            dataset:
+              taskOutputArtifact:
+                producerTask: extract
+                outputArtifactKey: dataset
+schemaVersion: 2.1.0
+sdkVersion: kfp-2.14.0
+defaultPipelineRoot: gs://example-pipeline-root/runs
+---
+platforms:
+  kubernetes:
+    deploymentSpec:
+      executors:
+        exec-train:
+          secretAsEnv:
+          - secretName: raw-bucket-reader
+            keyToEnv:
+            - secretKey: access_key
+              envVar: AWS_ACCESS_KEY_ID

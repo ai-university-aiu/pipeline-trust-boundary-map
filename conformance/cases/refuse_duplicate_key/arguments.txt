@@ -1,0 +1,5 @@
+map
+--pipeline
+conformance/inputs/duplicate_key.yaml
+--environment
+conformance/inputs/environment_two_cloud.json

@@ -1,0 +1,1 @@
+error: pipeline file: a key is repeated inside one YAML mapping

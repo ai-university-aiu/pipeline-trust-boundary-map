@@ -1,0 +1,63 @@
+Repository: pipeline-trust-boundary-map - Version 2 - 2026-12-24
+
+COMPLETION
+
+Version 0.1.0 is built.
+
+MEASURED RESULTS
+
+• cargo test in the default build ran 18 tests, and all 18 passed.
+
+• cargo test with all features ran 22 tests with EMULATOR_TESTS=1, and all 22 passed.
+
+• cargo clippy with all targets, with and without all features, reported no warning and no error.
+
+• A comment coverage script found 0 uncovered lines among 1234 code lines of Rust and the Python test helper.
+
+• There are 12 conformance cases and 6 JSON schemas.
+
+• A generated neutral graph of 5000 steps and 4999 crossing hops was mapped in under 0.1 seconds with about 15 megabytes of memory, in three runs of the release build on one Linux computer with 20 processors.
+
+COMPATIBILITY MATRIX
+
+• Open source software on a local machine - tested on one Linux computer only.
+
+• Amazon Web Services - reading and writing tested against the emulator moto only; no real cloud.
+
+• Microsoft Azure - reading and writing tested against the emulator Azurite only, through its blob interface; no real cloud.
+
+• Google Cloud Platform - reading tested against the emulator fake-gcs-server only; writing is untested, and no real cloud was used.
+
+• macOS and Windows - not tested.
+
+WHAT IS NOT TESTED AND NOT BUILT
+
+• The Kubeflow reader was written from the published protocol definitions and checked by reading parts of published compiled samples; it has not been run on output of the Kubeflow compiler.
+
+• No Airflow or Argo reader is built.
+
+• No client libraries in other languages are built.
+
+• No real pipeline from a real team has been tried, so false alarm rates are unknown.
+
+• An address found anywhere in a script, including a documentation link in a comment, is treated as an endpoint.
+
+• An address written inside another address is not listed on its own.
+
+• Data movement that no file declares is not seen.
+
+PRIOR ART BEFORE FIRST RELEASE
+
+The recheck recorded in the Definition was made on the same day as the build, and its verdict is PARTIAL.
+
+OPEN QUESTIONS FOR THE OWNER
+
+• Both readers ship in version 0.1.0.
+
+• gs and s3 addresses count as encrypted.
+
+• An undeclared transport fails.
+
+• Airflow and Argo readers are left for later.
+
+• The features credential_reach hops and literal_secret flags go slightly beyond the proposal entry and await the Owner's confirmation.
