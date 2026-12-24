@@ -1,0 +1,23 @@
+[package]
+name = "pipeline_trust_boundary_map"
+version = "0.1.0"
+edition = "2024"
+description = "Lists the hops of a machine learning pipeline that cross trust boundaries and flags long-lived keys and non-TLS transfers."
+license = "Apache-2.0"
+repository = "https://github.com/ai-university-aiu/pipeline-trust-boundary-map"
+
+[dependencies]
+clap = { version = "4", features = ["derive"] }
+futures = { version = "0.3", default-features = false, features = ["std"], optional = true }
+object_store = { version = "0.13", default-features = false, optional = true }
+serde = { version = "1", features = ["derive"] }
+serde_json = "1"
+tokio = { version = "1", features = ["rt"], optional = true }
+yaml-rust2 = { version = "0.10", default-features = false }
+
+[dev-dependencies]
+jsonschema = { version = "0.67", default-features = false }
+proptest = "1"
+
+[features]
+cloud_storage = ["dep:object_store", "dep:tokio", "dep:futures", "object_store/aws", "object_store/gcp", "object_store/azure"]

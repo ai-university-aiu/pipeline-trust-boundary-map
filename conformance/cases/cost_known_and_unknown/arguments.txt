@@ -1,0 +1,5 @@
+cost
+--report
+conformance/cases/map_two_cloud_flagged/expected_output.txt
+--prices
+conformance/inputs/prices_two_cloud.json

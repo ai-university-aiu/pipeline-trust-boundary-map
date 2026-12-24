@@ -1,0 +1,19 @@
+schema_version: 1
+zones:
+- name: aws_raw
+  provider: amazon_web_services
+- name: gcp_training
+  provider: google_cloud
+- name: on_premises
+  provider: own_servers
+steps:
+  extract: aws_raw
+  training/train: gcp_training
+  publish: on_premises
+locations:
+- prefix: s3://example-raw/
+  zone: aws_raw
+- prefix: gs://example-pipeline-root/
+  zone: gcp_training
+- prefix: http://models.example
+  zone: aws_raw

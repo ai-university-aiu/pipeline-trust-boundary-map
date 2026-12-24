@@ -1,0 +1,103 @@
+Pipeline Trust Boundary Map: A Static Map of the Hops That Cross Trust Boundaries in Machine Learning Pipelines
+
+Author: D. R. Dison, Founder of AIU (Artificial Intelligence University). Creator and Owner of PrologAI and Mentova. Open Researcher and Contributor ID (ORCID): 0009-0001-9246-5758. (https://www.linkedin.com/in/d-r-dison/)
+
+Abstract
+
+A machine learning pipeline is a chain of steps that prepare data and train or serve a model.
+
+When those steps run at different providers, data and keys cross trust boundaries that are wired by hand.
+
+pipeline_trust_boundary_map is a small open source program that reads a pipeline definition and an environment file, lists the hops between zones, and flags long-lived keys and transfers that do not declare Transport Layer Security (TLS).
+
+It is deterministic and static, and it contacts nothing named in the pipeline.
+
+The Problem
+
+A zone is a named place with one owner and one set of protections.
+
+A hop is one path along which data or a credential passes.
+
+Overly broad keys, unencrypted transfers, and surprise transfer charges are easy to miss when no single file shows where the pipeline leaves one provider and enters another.
+
+Related Work
+
+The search made on the day of the build found tools that cover parts of the problem.
+
+Threagile flags unencrypted communication in an architecture model that a person writes by hand.
+
+borderlint maps the jurisdictions of artificial intelligence data flows found in application code.
+
+pipeline-check scans continuous integration files, infrastructure code, and several workflow formats.
+
+A research tool named threat-model-generator builds a threat model from deployed configuration and captured network traffic.
+
+No free tool was found that derives the zone-crossing hops of a machine learning pipeline definition from an environment map, but a search cannot prove that none exists.
+
+How It Works
+
+The tool reads either a neutral step graph or a compiled Kubeflow Pipelines definition.
+
+The environment file assigns each step and each address prefix to a zone.
+
+Data passing between steps becomes a hop, and artifacts that travel through an artifact store add hops to that store.
+
+Addresses written in a step become hops to those addresses.
+
+A key that belongs to one provider and is held at another becomes a hop of its own.
+
+A crossing is flagged when its scheme is plain or undeclared, and when a key that serves it is not declared short-lived.
+
+An unmapped step or address is flagged, so an out of date environment file cannot pass.
+
+A policy file can forbid zone pairs and grant waivers that expire.
+
+A cost command multiplies data volumes by prices, both supplied by the user, and marks every unknown.
+
+What Was Built And Measured
+
+The program is written in Rust under the Apache-2.0 license.
+
+The default build ran 18 tests and all passed.
+
+The build with cloud storage ran 22 tests against local storage emulators and all passed.
+
+There are 12 byte-exact conformance cases and 6 published schemas.
+
+A generated graph of 5000 steps and 4999 crossing hops was mapped in under 0.1 seconds with about 15 megabytes of memory, in three runs on one Linux computer.
+
+This measures speed on a simple generated graph and says nothing about accuracy on real pipelines.
+
+What Testing Taught
+
+Testing found that the first Kubeflow reader missed hops through the artifact store.
+
+It found that addresses whose host or origin is chosen at run time passed silently.
+
+It found a text that made address scanning very slow.
+
+It found that a password containing certain characters was printed in part.
+
+Each was repaired and is held by a test.
+
+What The Tool Does Not Do
+
+It does not test live connections, rotate keys, or enforce policy.
+
+It sees only what the files declare.
+
+It was not run on output of the Kubeflow compiler, on a real team's pipeline, or against any real cloud.
+
+It reads no Airflow or Argo definitions.
+
+It treats any address in a script as an endpoint, which can raise false alarms.
+
+Conclusion
+
+A small static map can make boundary crossings visible before a pipeline runs, provided its user keeps the environment file true.
+
+Code
+
+https://github.com/ai-university-aiu/pipeline-trust-boundary-map
+
+Copyright (C) 2026 by D. R. Dison (LinkedIn) All rights reserved. No part of this work may be reproduced, stored in a retrieval system, or transmitted in any form or by any means, electronic, mechanical, photocopying, recording, or otherwise, without the prior written permission of the publisher, D. R. Dison, except as provided by U.S. Copyright Law or for the use of brief quotations in a review. Acknowledgment: This work was produced with the aid of various technological tools, including Work Processing Tools (WPT), Desktop Publishing Tools (DPT), Image Processing Tools (IPT), and Artificial Intelligence Tools (AIT).

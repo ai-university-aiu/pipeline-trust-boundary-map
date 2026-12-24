@@ -1,0 +1,31 @@
+{
+  "schema_version": 1,
+  "zones": [
+    {
+      "name": "aws_data",
+      "provider": "amazon_web_services"
+    },
+    {
+      "name": "gcp_training",
+      "provider": "google_cloud"
+    }
+  ],
+  "steps": {
+    "extract_data": "aws_data",
+    "train_model": "gcp_training",
+    "evaluate_model": "gcp_training"
+  },
+  "locations": [
+    {
+      "prefix": "http://features.example",
+      "zone": "aws_data"
+    }
+  ],
+  "credentials": [
+    {
+      "reference": "aws_reader_key",
+      "kind": "long_lived",
+      "provider": "amazon_web_services"
+    }
+  ]
+}

@@ -1,0 +1,45 @@
+{
+  "report_format": "pipeline_trust_boundary_map_hop_report",
+  "schema_version": 1,
+  "pipeline_format": "neutral_step_graph",
+  "steps": [
+    {
+      "name": "extract_data",
+      "zone": "aws_data",
+      "credential_references": []
+    }
+  ],
+  "hops": [
+    {
+      "from": "extract_data",
+      "to": "https://features.example/x",
+      "hop_type": "step_to_location",
+      "scheme": "https",
+      "from_zone": "aws_data",
+      "to_zone": null,
+      "crossing": false,
+      "credential_references": [],
+      "gigabytes_per_run": null
+    }
+  ],
+  "flags": [
+    {
+      "code": "literal_secret",
+      "source": "extract_data",
+      "destination": "",
+      "message": "a secret value is written into this step; it is not shown here"
+    },
+    {
+      "code": "unmapped_location",
+      "source": "extract_data",
+      "destination": "https://features.example/x",
+      "message": "no location prefix of the environment file places this address"
+    }
+  ],
+  "waived": [],
+  "warnings": [
+    "the environment file maps the step evaluate_model, which the pipeline does not have",
+    "the environment file maps the step train_model, which the pipeline does not have"
+  ],
+  "notice": "Only declared references are seen; credentials injected at run time look absent. Nothing named in the pipeline was contacted."
+}

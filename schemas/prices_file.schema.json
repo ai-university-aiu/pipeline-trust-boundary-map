@@ -1,0 +1,67 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "title": "prices_file",
+  "type": "object",
+  "additionalProperties": false,
+  "properties": {
+    "schema_version": {
+      "const": 1
+    },
+    "currency": {
+      "type": "string"
+    },
+    "prices": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "additionalProperties": false,
+        "properties": {
+          "from_zone": {
+            "type": "string"
+          },
+          "to_zone": {
+            "type": "string"
+          },
+          "price_per_gigabyte": {
+            "type": "number",
+            "minimum": 0
+          }
+        },
+        "required": [
+          "from_zone",
+          "to_zone",
+          "price_per_gigabyte"
+        ]
+      }
+    },
+    "volumes": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "additionalProperties": false,
+        "properties": {
+          "from": {
+            "type": "string"
+          },
+          "to": {
+            "type": "string"
+          },
+          "gigabytes_per_run": {
+            "type": "number",
+            "minimum": 0
+          }
+        },
+        "required": [
+          "from",
+          "to",
+          "gigabytes_per_run"
+        ]
+      }
+    }
+  },
+  "required": [
+    "schema_version",
+    "currency",
+    "prices"
+  ]
+}

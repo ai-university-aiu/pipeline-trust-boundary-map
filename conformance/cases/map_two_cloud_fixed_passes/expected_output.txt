@@ -1,0 +1,69 @@
+{
+  "report_format": "pipeline_trust_boundary_map_hop_report",
+  "schema_version": 1,
+  "pipeline_format": "neutral_step_graph",
+  "steps": [
+    {
+      "name": "evaluate_model",
+      "zone": "gcp_training",
+      "credential_references": []
+    },
+    {
+      "name": "extract_data",
+      "zone": "aws_data",
+      "credential_references": []
+    },
+    {
+      "name": "train_model",
+      "zone": "gcp_training",
+      "credential_references": [
+        "aws_federated_role"
+      ]
+    }
+  ],
+  "hops": [
+    {
+      "from": "extract_data",
+      "to": "train_model",
+      "hop_type": "step_to_step",
+      "scheme": "https",
+      "from_zone": "aws_data",
+      "to_zone": "gcp_training",
+      "crossing": true,
+      "credential_references": [
+        "aws_federated_role"
+      ],
+      "gigabytes_per_run": 40.0
+    },
+    {
+      "from": "train_model",
+      "to": "evaluate_model",
+      "hop_type": "step_to_step",
+      "scheme": "https",
+      "from_zone": "gcp_training",
+      "to_zone": "gcp_training",
+      "crossing": false,
+      "credential_references": [
+        "aws_federated_role"
+      ],
+      "gigabytes_per_run": null
+    },
+    {
+      "from": "train_model",
+      "to": "https://features.example/table",
+      "hop_type": "step_to_location",
+      "scheme": "https",
+      "from_zone": "gcp_training",
+      "to_zone": "aws_data",
+      "crossing": true,
+      "credential_references": [
+        "aws_federated_role"
+      ],
+      "gigabytes_per_run": null
+    }
+  ],
+  "flags": [],
+  "waived": [],
+  "warnings": [],
+  "notice": "Only declared references are seen; credentials injected at run time look absent. Nothing named in the pipeline was contacted."
+}

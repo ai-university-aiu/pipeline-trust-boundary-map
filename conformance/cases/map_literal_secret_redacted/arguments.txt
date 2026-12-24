@@ -1,0 +1,5 @@
+map
+--pipeline
+conformance/inputs/neutral_literal_secret.json
+--environment
+conformance/inputs/environment_two_cloud.json

@@ -1,0 +1,1 @@
+error: unsupported pipeline format argoproj.io/v1alpha1 Workflow: only neutral_step_graph and compiled Kubeflow Pipelines version two are read

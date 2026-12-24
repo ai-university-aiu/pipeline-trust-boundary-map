@@ -1,0 +1,120 @@
+{
+  "report_format": "pipeline_trust_boundary_map_hop_report",
+  "schema_version": 1,
+  "pipeline_format": "neutral_step_graph",
+  "steps": [
+    {
+      "name": "evaluate_model",
+      "zone": "gcp_training",
+      "credential_references": []
+    },
+    {
+      "name": "extract_data",
+      "zone": "aws_data",
+      "credential_references": []
+    },
+    {
+      "name": "train_model",
+      "zone": "gcp_training",
+      "credential_references": [
+        "aws_reader_key"
+      ]
+    }
+  ],
+  "hops": [
+    {
+      "from": "extract_data",
+      "to": "train_model",
+      "hop_type": "step_to_step",
+      "scheme": "http",
+      "from_zone": "aws_data",
+      "to_zone": "gcp_training",
+      "crossing": true,
+      "credential_references": [
+        "aws_reader_key"
+      ],
+      "gigabytes_per_run": 40.0
+    },
+    {
+      "from": "train_model",
+      "to": "evaluate_model",
+      "hop_type": "step_to_step",
+      "scheme": "https",
+      "from_zone": "gcp_training",
+      "to_zone": "gcp_training",
+      "crossing": false,
+      "credential_references": [
+        "aws_reader_key"
+      ],
+      "gigabytes_per_run": null
+    },
+    {
+      "from": "train_model",
+      "to": "http://features.example/table",
+      "hop_type": "step_to_location",
+      "scheme": "http",
+      "from_zone": "gcp_training",
+      "to_zone": "aws_data",
+      "crossing": true,
+      "credential_references": [
+        "aws_reader_key"
+      ],
+      "gigabytes_per_run": null
+    },
+    {
+      "from": "train_model",
+      "to": "provider:amazon_web_services",
+      "hop_type": "credential_reach",
+      "scheme": null,
+      "from_zone": "gcp_training",
+      "to_zone": "provider:amazon_web_services",
+      "crossing": true,
+      "credential_references": [
+        "aws_reader_key"
+      ],
+      "gigabytes_per_run": null
+    }
+  ],
+  "flags": [
+    {
+      "code": "forbidden_crossing",
+      "source": "train_model",
+      "destination": "http://features.example/table",
+      "message": "the policy forbids this pair of zones"
+    },
+    {
+      "code": "long_lived_credential",
+      "source": "extract_data",
+      "destination": "train_model",
+      "message": "the crossing is served by the long-lived or unproven credential aws_reader_key"
+    },
+    {
+      "code": "long_lived_credential",
+      "source": "train_model",
+      "destination": "http://features.example/table",
+      "message": "the crossing is served by the long-lived or unproven credential aws_reader_key"
+    },
+    {
+      "code": "long_lived_credential",
+      "source": "train_model",
+      "destination": "provider:amazon_web_services",
+      "message": "the crossing is served by the long-lived or unproven credential aws_reader_key"
+    },
+    {
+      "code": "plain_transport",
+      "source": "train_model",
+      "destination": "http://features.example/table",
+      "message": "the data crosses a boundary with http, which is not encrypted"
+    }
+  ],
+  "waived": [
+    {
+      "code": "plain_transport",
+      "source": "extract_data",
+      "destination": "train_model",
+      "message": "the data crosses a boundary with http, which is not encrypted"
+    }
+  ],
+  "warnings": [],
+  "notice": "Only declared references are seen; credentials injected at run time look absent. Nothing named in the pipeline was contacted."
+}
